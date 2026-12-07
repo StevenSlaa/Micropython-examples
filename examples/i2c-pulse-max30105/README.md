@@ -67,5 +67,7 @@ the valve closing. The BPM line sits above it as a nearly flat step. Hold your b
 while, or breathe deeply, and watch your heart rate drift.
 
 ## Tested
-This example has only been run against a simulated finger, not yet on hardware. If you try it,
-add your board here.
+- Pyboard v1.1, MicroPython v1.29.0, SoftI2C with SCL on Y9 and SDA on Y10. With a finger
+  resting still, the BPM settled within about 6 seconds and stayed between 68 and 73, matching
+  the 71 BPM rhythm in the raw signal. A pulse counted by hand at the wrist at the same time
+  came out a little lower, at about 64.
