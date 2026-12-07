@@ -566,6 +566,36 @@
       "assets": []
     },
     {
+      "id": "i2c-pulse-max30105",
+      "title": "MAX30105 Pulse Sensor Example",
+      "description": "In this example the microcontroller reads infrared light reflected off a fingertip with a MAX30105, filters out the heartbeat, and prints the pulse waveform and the heart rate in beats per minute.",
+      "boardTags": [
+        "esp32",
+        "esp32s3",
+        "pico"
+      ],
+      "author": "Steven Slaa",
+      "group": "Sensors",
+      "requires": [
+        "max30105"
+      ],
+      "files": [
+        {
+          "path": "MAX30105 Pulse.py",
+          "url": "https://raw.githubusercontent.com/StevenSlaa/Micropython-examples/refs/heads/main/examples/i2c-pulse-max30105/MAX30105%20Pulse.py",
+          "sha256": "0d568a246d493eb5e4243152589612223b5b1661921e61a53b8e63dcb0682f12",
+          "mime": "text/x-python"
+        }
+      ],
+      "readme": {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/StevenSlaa/Micropython-examples/refs/heads/main/examples/i2c-pulse-max30105/README.md",
+        "sha256": "e51f6b4b4161cc5447b5d640b5e0aa74f9bd60d4b7453710147bc94c70a0c1d3",
+        "mime": "text/markdown"
+      },
+      "assets": []
+    },
+    {
       "id": "i2c-tof-tof10120",
       "title": "TOF10120 Sensor Example",
       "description": "In this example the microcontroller should display the distance that the sensor has measured. This value has a maximum of 2000.",
@@ -2807,7 +2837,7 @@
       "readme": {
         "path": "README.md",
         "url": "https://raw.githubusercontent.com/StevenSlaa/Micropython-examples/refs/heads/main/drivers/max30105/README.md",
-        "sha256": "ba0132619d541d409f7e94aca75974dd96152bfc4165a8e2ec992e53a93b744c",
+        "sha256": "a77616412fe7516d43858e2a6ad7060a94ec461abf7099833388e7b0020680e9",
         "mime": "text/markdown"
       }
     },

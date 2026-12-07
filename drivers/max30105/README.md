@@ -85,3 +85,5 @@ sensor = MAX30105(i2c, leds=2, sample_rate=400, pulse_width=118, average=1, led_
 maths and sample unpacking, and the temperature conversion, off-board.
 
 Written from the [Maxim MAX30105 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX30105.pdf).
+
+Used by: [i2c-pulse-max30105](../../examples/i2c-pulse-max30105)
