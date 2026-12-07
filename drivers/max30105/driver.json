@@ -1,0 +1,13 @@
+{
+  "id": "max30105",
+  "name": "MAX30105 particle and pulse sensor",
+  "version": "1.0.0",
+  "description": "Driver for the Maxim MAX30105 optical sensor, reading raw red, infrared and green reflectance over I2C for pulse, smoke and presence detection, plus the die temperature.",
+  "author": "Steven Slaa",
+  "boardTags": [
+    "esp32",
+    "esp32s3",
+    "pico"
+  ],
+  "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX30105.pdf"
+}
