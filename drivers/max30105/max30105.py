@@ -11,6 +11,8 @@ from micropython import const
 
 MAX30105_ADDRESS = const(0x57)
 
+_INT_STATUS2 = const(0x01)
+_INT_ENABLE2 = const(0x03)
 _FIFO_WR_PTR = const(0x04)  # followed by OVF_COUNTER and FIFO_RD_PTR
 _FIFO_DATA = const(0x07)
 _FIFO_CONFIG = const(0x08)
@@ -67,17 +69,23 @@ class MAX30105:
         self.i2c = i2c
         self.address = address
         self.leds = leds
-        try:
-            part = self._read(_PART_ID)
-        except OSError:
-            part = None
+        # The first transfer on a freshly made bus can fail while the lines settle (seen on a
+        # Pyboard with SoftI2C, on old and new firmware), so ask twice before giving up.
+        part = None
+        for _ in range(2):
+            try:
+                part = self._read(_PART_ID)
+                break
+            except OSError:
+                pass
         if part != 0x15:
             raise OSError("No MAX30105 at 0x%02x" % address)
 
         self._write(_MODE_CONFIG, 0x40)  # reset; the bit clears itself when done
-        self._wait(_MODE_CONFIG, 0x40, "reset")
-        # Averaging, and rollover so a slow reader loses the oldest samples instead of stalling.
-        self._write(_FIFO_CONFIG, (_AVERAGES.index(average) << 5) | 0x10)
+        self._wait(_MODE_CONFIG, 0x40, 0, "reset")
+        # Averaging, and no rollover: a full FIFO drops new samples. With rollover it overwrites
+        # old ones but the read pointer stays put, so the next reads return stale samples again.
+        self._write(_FIFO_CONFIG, _AVERAGES.index(average) << 5)
         self._write(_MODE_CONFIG, _MODES[leds])
         self._write(
             _PARTICLE_CONFIG,
@@ -92,7 +100,10 @@ class MAX30105:
             # Multi-LED mode reads the LEDs in slots: red, IR, green, fourth slot off.
             self._write(_MULTI_LED_CTRL1, 0x21)
             self._write(_MULTI_LED_CTRL2, 0x03)
-        self.i2c.writeto_mem(address, _FIFO_WR_PTR, b"\x00\x00\x00")  # empty the FIFO
+        # The temperature ready flag. Its interrupt pin is open drain, harmless left unconnected.
+        self._write(_INT_ENABLE2, 0x02)
+        # The reset emptied the FIFO. Do not zero its pointers by hand as the datasheet suggests:
+        # on a running chip that leaves the overflow counter counting every sample.
 
     def _read(self, register):
         return self.i2c.readfrom_mem(self.address, register, 1)[0]
@@ -100,9 +111,9 @@ class MAX30105:
     def _write(self, register, value):
         self.i2c.writeto_mem(self.address, register, bytes((value,)))
 
-    def _wait(self, register, bit, what):
+    def _wait(self, register, mask, value, what):
         for _ in range(100):
-            if not self._read(register) & bit:
+            if self._read(register) & mask == value:
                 return
             time.sleep_ms(1)
         raise OSError("MAX30105 %s timed out" % what)
@@ -114,7 +125,8 @@ class MAX30105:
         to 262143 and rise with the light coming back. An empty list means no new sample yet.
         """
         write, overflow, read = self.i2c.readfrom_mem(self.address, _FIFO_WR_PTR, 3)
-        # Equal pointers mean empty, unless samples were dropped: then the FIFO is full.
+        # Once samples are dropped the FIFO is full, and the read pointer stops following, so
+        # the pointer difference is only right while nothing overflowed.
         count = 32 if overflow else (write - read) & 0x1F
         if not count:
             return []
@@ -128,7 +140,8 @@ class MAX30105:
     def temperature(self):
         """The die temperature in C, in 0.0625 C steps. Takes about 30ms."""
         self._write(_TEMP_CONFIG, 0x01)
-        self._wait(_TEMP_CONFIG, 0x01, "temperature")
+        # TEMP_EN clears as the conversion starts, not when it ends, so wait for the ready flag.
+        self._wait(_INT_STATUS2, 0x02, 0x02, "temperature")
         whole, fraction = self.i2c.readfrom_mem(self.address, _TEMP_INT, 2)
         if whole > 127:
             whole -= 256

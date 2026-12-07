@@ -1,0 +1,16 @@
+{
+  "id": "i2c-pulse-max30105",
+  "title": "MAX30105 Pulse Sensor Example",
+  "description": "In this example the microcontroller reads infrared light reflected off a fingertip with a MAX30105, filters out the heartbeat, and prints the pulse waveform and the heart rate in beats per minute.",
+  "author": "Steven Slaa",
+  "boardTags": [
+    "esp32",
+    "esp32s3",
+    "pico"
+  ],
+  "group": "Sensors",
+  "entry": "MAX30105 Pulse.py",
+  "requires": [
+    "max30105"
+  ]
+}

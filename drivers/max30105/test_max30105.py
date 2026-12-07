@@ -9,19 +9,24 @@ from max30105 import MAX30105  # noqa: E402
 
 
 class _I2C:
-    def __init__(self, part=0x15):
+    def __init__(self, part=0x15, first_fails=False):
         self.registers = {0xFF: part}
         self.fifo = b""
         self.temperature = (0, 0)
+        self.first_fails = first_fails
 
     def readfrom_mem(self, address, register, length):
-        if address != 0x57:
+        if address != 0x57 or self.first_fails:
+            self.first_fails = False
             raise OSError(19)  # ENODEV, what MicroPython raises on a NACK
         if register == 0x07:
             assert length == len(self.fifo), "read exactly the samples that are waiting"
             data, self.fifo = self.fifo, b""
             return data
-        return bytes(self.registers.get(register + i, 0) for i in range(length))
+        data = bytes(self.registers.get(register + i, 0) for i in range(length))
+        if register == 0x01:
+            self.registers[0x01] = 0  # status flags clear when read
+        return data
 
     def writeto_mem(self, address, register, data):
         assert address == 0x57
@@ -30,7 +35,8 @@ class _I2C:
         if register == 0x09:
             self.registers[0x09] &= ~0x40  # reset finishes at once
         if register == 0x21:
-            self.registers[0x21] = 0  # conversion finishes at once
+            self.registers[0x21] = 0  # TEMP_EN clears as the conversion starts
+            self.registers[0x01] = 0x02  # and here it finishes at once: the ready flag
             self.registers[0x1F], self.registers[0x20] = self.temperature
 
     def queue(self, samples):
@@ -50,15 +56,20 @@ try:
 except OSError as error:
     assert "MAX30105" in str(error), error
 
-# Defaults: 4x averaging with rollover, multi-LED, 4096 nA, 100 sps, 411us, 6.4 mA on all three.
+# A first transfer that fails while the bus settles is retried once.
+MAX30105(_I2C(first_fails=True))
+
+# Defaults: 4x averaging without rollover, multi-LED, 4096 nA, 100 sps, 411us, 6.4 mA on all three.
 bus = _I2C()
 sensor = MAX30105(bus)
 r = bus.registers
-assert r[0x08] == 0x50, hex(r[0x08])
+assert r[0x08] == 0x40, hex(r[0x08])
 assert r[0x09] == 0x07, hex(r[0x09])
 assert r[0x0A] == 0x27, hex(r[0x0A])
 assert (r[0x0C], r[0x0D], r[0x0E]) == (32, 32, 32)
 assert (r[0x11], r[0x12]) == (0x21, 0x03)
+assert r[0x03] == 0x02, "temperature ready flag enabled"
+assert not {0x04, 0x05, 0x06} & set(r), "zeroing the FIFO pointers breaks the overflow count"
 
 # Samples come back oldest first, one tuple per sample, with bits above 18 masked off.
 bus.queue([(1000, 2000, 3000), (262143, 0, 0xFFFFFF)])
@@ -71,7 +82,7 @@ two = MAX30105(_I2C(), leds=2, sample_rate=400, pulse_width=118, adc_range=16384
 r = two.i2c.registers
 assert r[0x09] == 0x03 and r[0x0E] == 0
 assert r[0x0A] == (3 << 5) | (3 << 2) | 1, hex(r[0x0A])
-assert r[0x08] == 0x10, hex(r[0x08])
+assert r[0x08] == 0x00, hex(r[0x08])
 two.i2c.queue([(5, 6), (7, 8), (9, 10)])
 assert two.read() == [(5, 6), (7, 8), (9, 10)]
 

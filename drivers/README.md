@@ -23,7 +23,7 @@ name is the id examples put in their `requires` list.
 | [ir-transmitter](ir-transmitter) | `ir_transmitter.py` | [ir-remote-send](../examples/ir-remote-send) |
 | [keypad](keypad) | `keypad.py` | [keypad-4x4](../examples/keypad-4x4) |
 | [lorawan](lorawan) | `lorawan.py` | [lorawan-ttn](../examples/lorawan-ttn) |
-| [max30105](max30105) | `max30105.py` | — |
+| [max30105](max30105) | `max30105.py` | [i2c-pulse-max30105](../examples/i2c-pulse-max30105) |
 | [max7219](max7219) | `max7219.py` | [spi-led-matrix-max7219](../examples/spi-led-matrix-max7219) |
 | [meshtastic](meshtastic) | `meshtastic.py` | [ttgo-lora32-meshtastic-chat](../examples/ttgo-lora32-meshtastic-chat) |
 | [mfrc522](mfrc522) | `mfrc522.py` | [spi-rfid-rc522](../examples/spi-rfid-rc522) |

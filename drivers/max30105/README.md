@@ -70,7 +70,7 @@ sensor = MAX30105(i2c, leds=2, sample_rate=400, pulse_width=118, average=1, led_
 - Long pulses and several LEDs take time, so the chip silently caps the sample rate. At 411us
   with two LEDs the real limit is 400 samples per second. The datasheet has the full table.
 - The FIFO holds 32 entries. At 100 samples per second with 4x averaging that is 1.3 seconds, so
-  call `read()` at least that often. If you fall behind, the oldest samples are overwritten.
+  call `read()` at least that often. If you fall behind, new samples are dropped until you do.
 - A finger needs a few mA. Too much current saturates the reading at 262143; too little leaves
   the pulse lost in the noise. `led_current` is the knob to tune for your skin and your mount.
 - The readings are raw light, not beats per minute or SpO2. Heart rate needs peak detection on
@@ -85,3 +85,5 @@ sensor = MAX30105(i2c, leds=2, sample_rate=400, pulse_width=118, average=1, led_
 maths and sample unpacking, and the temperature conversion, off-board.
 
 Written from the [Maxim MAX30105 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX30105.pdf).
+
+Used by: [i2c-pulse-max30105](../../examples/i2c-pulse-max30105)
